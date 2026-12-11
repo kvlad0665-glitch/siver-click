@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0a15">
+<title>Кликер</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--accent:#6c5ce7;--bg:#0a0a15;--card:#1a1a2e;--text:#fff;--muted:#8888aa;--spring:cubic-bezier(.34,1.56,.64,1);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--text);background:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 55%),var(--bg);background-attachment:fixed;min-height:100dvh;overflow-x:hidden;transition:background .5s,color .3s;-webkit-font-smoothing:antialiased;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body.glass{background:radial-gradient(ellipse 80% 60% at 15% 0%,#7c5cff 0%,transparent 55%),radial-gradient(ellipse 70% 50% at 85% 15%,#ff5fa2 0%,transparent 55%),radial-gradient(ellipse 70% 60% at 50% 95%,#00d4ff 0%,transparent 55%),radial-gradient(ellipse 50% 40% at 100% 80%,#ffcc00 0%,transparent 55%),linear-gradient(180deg,#08080f 0%,#12121e 100%) !important;background-attachment:fixed !important}
+body.glass .panel,body.glass .stat,body.glass .user-bar,body.glass .tabs,body.glass .shop-item,body.glass .music-row,body.glass .auth-card,body.glass .theme-btn,body.glass .ov-card,body.glass .xp-bar-wrap,body.glass .user-card,body.glass .game-card,body.glass .admin-hero{background:rgba(255,255,255,.08) !important;backdrop-filter:blur(30px) saturate(200%) !important;-webkit-backdrop-filter:blur(30px) saturate(200%) !important;border:1px solid rgba(255,255,255,.18) !important;box-shadow:0 4px 24px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.3) !important}
+body.glass .click-btn{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5) 0%,transparent 45%),radial-gradient(circle at 70% 80%,rgba(108,92,231,.85) 0%,rgba(59,130,246,.75) 100%) !important;border:2px solid rgba(255,255,255,.32) !important}
+.app{max-width:820px;margin:0 auto;padding:calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(50px + var(--safe-bottom)) calc(14px + var(--safe-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:800}
+h1 span{color:var(--accent)}
+.stats{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.stat{background:var(--card);padding:7px 12px;border-radius:12px;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;line-height:1.3;flex:1;min-width:0;text-align:center}
+.stat b{display:block;color:var(--text);font-size:14px;letter-spacing:0;text-transform:none;overflow:hidden;text-overflow:ellipsis}
+.stat.lvl b{color:#ffd700}
+.user-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);padding:10px 14px;border-radius:14px;margin-top:12px;font-size:13.5px;flex-wrap:wrap}
+.user-bar b{color:var(--accent)}
+.user-bar>button{padding:9px 16px;border:none;border-radius:10px;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text);cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;min-height:38px}
+.user-bar>button:active{transform:scale(.95)}
+.role-badge{font-size:10px;padding:3px 8px;border-radius:8px;margin-left:6px;font-weight:800;letter-spacing:.5px;vertical-align:middle}
+.role-owner{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a1a}
+.role-admin{background:var(--accent);color:#fff}
+.role-helper{background:#3ddc84;color:#062a17}
+.role-user{display:none}
+.xp-bar-wrap{display:flex;align-items:center;gap:10px;background:var(--card);padding:8px 14px;border-radius:12px;margin-top:8px;font-size:12px}
+.xp-bar{flex:1;height:8px;background:color-mix(in srgb,var(--text) 10%,transparent);border-radius:4px;overflow:hidden}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#ffd700);border-radius:4px;transition:width .3s;width:0%}
+.xp-bar-text{font-weight:700;color:#ffd700;min-width:110px;text-align:right;font-size:11.5px}
+.tabs{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:16px;margin:14px 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;min-width:72px;padding:12px 10px;border:none;border-radius:12px;background:transparent;color:var(--muted);font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:44px}
+.tabs button.active{background:var(--accent);color:#fff}
+.tab{display:none}
+.tab.active{display:block;animation:fadeIn .35s var(--spring)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#tab-clicker{display:none;flex-direction:column;align-items:center;padding:14px 0 0;position:relative}
+#tab-clicker.active{display:flex}
+.float-layer{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+.click-btn{width:min(280px,72vw);height:min(280px,72vw);border-radius:50%;border:none;cursor:pointer;font-family:inherit;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--accent) 55%,white),var(--accent) 70%);color:#fff;box-shadow:0 16px 50px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 -8px 24px rgba(0,0,0,.18),inset 0 8px 20px rgba(255,255,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none;transition:transform .15s var(--spring);position:relative;z-index:2;overflow:hidden}
+.click-btn:active{transform:scale(.92)}
+.click-btn.pop{animation:popBtn .4s var(--spring)}
+@keyframes popBtn{0%{transform:scale(.92)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+#bigScore{font-size:clamp(32px,10vw,46px);font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+#perClick{font-size:13.5px;opacity:.85;font-weight:600}
+.ripple{position:fixed;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rippleAnim .7s ease-out forwards;pointer-events:none;z-index:999}
+@keyframes rippleAnim{to{transform:scale(2.5);opacity:0}}
+.float-num{position:absolute;pointer-events:none;font-weight:900;font-size:20px;color:var(--accent);text-shadow:0 2px 8px rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:floatUp 1s cubic-bezier(.2,.7,.4,1) forwards;z-index:10}
+.float-num.crit{color:#ffcc00;font-size:28px}
+.float-num.jackpot{color:#00ffb3;font-size:32px}
+@keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1;transform:translate(-50%,-100%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+.particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:particleFly .9s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes particleFly{to{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+.hint{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+.shop-cat{font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700;margin:18px 0 10px;padding-left:4px}
+.shop-cat:first-child{margin-top:0}
+.shop-item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:9px;border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.shop-item.affordable{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
+.shop-item.maxed{border-color:color-mix(in srgb,#ffcc00 55%,transparent);background:color-mix(in srgb,#ffcc00 6%,var(--card))}
+.shop-icon{font-size:24px;width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 15%,transparent);border-radius:12px}
+.shop-info{flex:1;min-width:0}
+.shop-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.3}
+.lvl{font-size:10.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);padding:2px 7px;border-radius:20px}
+.shop-item.maxed .lvl{color:#ffcc00;background:color-mix(in srgb,#ffcc00 18%,transparent)}
+.shop-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+.buy-btn{flex-shrink:0;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px;padding:11px 13px;border-radius:11px;background:var(--accent);color:#fff;white-space:nowrap;min-height:42px}
+.buy-btn:disabled{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--muted);cursor:not-allowed}
+.game-card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.game-card h2{font-size:16px;margin-bottom:6px;font-weight:800}
+.game-desc{font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.game-btn{width:100%;padding:14px;border:none;border-radius:12px;cursor:pointer;font-family:inherit;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#ff5fa2));color:#fff;font-weight:800;font-size:15px;min-height:48px}
+.game-btn:active{transform:scale(.97)}
+.game-btn:disabled{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--muted);cursor:not-allowed}
+.wheel-wrap{position:relative;width:min(280px,80vw);aspect-ratio:1;margin:10px auto 16px}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;background:conic-gradient(#ff5a5a 0deg 45deg,#ff9500 45deg 90deg,#ffcc00 90deg 135deg,#3ddc84 135deg 180deg,#00d4ff 180deg 225deg,#0984e3 225deg 270deg,#6c5ce7 270deg 315deg,#ff5fa2 315deg 360deg);transition:transform 4s cubic-bezier(.17,.67,.12,.99);box-shadow:0 0 40px rgba(108,92,231,.4);border:4px solid rgba(255,255,255,.15)}
+.wheel::after{content:'🎡';position:absolute;inset:35%;border-radius:50%;background:var(--card);border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:32px;z-index:2}
+.wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:26px solid #ff5a5a;z-index:5}
+.wheel-label{position:absolute;font-size:13px;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.8);pointer-events:none;z-index:3;transform:translate(-50%,-50%)}
+.tap-timer{font-size:56px;font-weight:900;text-align:center;color:var(--accent);margin:8px 0;font-variant-numeric:tabular-nums}
+.tap-count{font-size:64px;font-weight:900;text-align:center;color:#ffcc00;margin-bottom:12px}
+.tap-target{width:min(240px,70vw);aspect-ratio:1;margin:0 auto 16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#c92a2a);border:4px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:44px;cursor:pointer;user-select:none;box-shadow:0 16px 40px rgba(201,42,42,.5)}
+.tap-target:active{transform:scale(.94)}
+.guess-info{text-align:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+.guess-info span{color:#ffd700;font-weight:800;font-size:17px}
+.guess-result{text-align:center;font-size:18px;font-weight:800;color:var(--accent);margin:14px 0;min-height:26px}
+.number-input{font-size:32px;text-align:center;padding:12px;width:150px;margin:0 auto 12px;border-radius:14px;border:2px solid var(--accent);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);display:block;font-family:inherit;font-weight:900}
+.panel{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+.panel h2{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin-bottom:12px;font-weight:700}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.theme-btn{border:2px solid transparent;background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:12px;padding:11px 6px;cursor:pointer;color:var(--text);font-size:12px;font-weight:600;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:76px}
+.theme-btn.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.swatch{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;flex-wrap:wrap}
+.row label{font-size:14px;font-weight:500;flex:1;min-width:100px}
+input[type=color]{width:56px;height:44px;border:none;background:transparent;border-radius:10px;cursor:pointer;padding:0}
+input[type=color]::-webkit-color-swatch{border:2px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:10px}
+.btn-file{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.music-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:8px;border-radius:12px}
+.play-btn{width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:17px;display:grid;place-items:center;flex-shrink:0}
+.music-name{font-size:12.5px;color:var(--muted);flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:8px;background:color-mix(in srgb,var(--text) 15%,transparent);accent-color:var(--accent);width:100%;max-width:140px;cursor:pointer;min-height:32px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);cursor:pointer}
+.danger-btn,.gold-btn{width:100%;padding:14px;border-radius:12px;cursor:pointer;font-family:inherit;background:transparent;font-weight:700;font-size:14px;margin-bottom:8px;min-height:48px}
+.danger-btn{border:1.5px solid #ff5a5a;color:#ff5a5a}
+.danger-btn:active{background:#ff5a5a;color:#fff}
+.gold-btn{border:1.5px solid #ffcc00;color:#ffcc00}
+.gold-btn:active{background:#ffcc00;color:#000}
+.danger-btn:last-child,.gold-btn:last-child{margin-bottom:0}
+.glass-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 2px}
+.glass-toggle span{font-size:14px;font-weight:600}
+.switch{position:relative;width:54px;height:32px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:color-mix(in srgb,var(--text) 15%,transparent);border-radius:32px;cursor:pointer;transition:.3s}
+.slider::before{content:'';position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+.switch input:checked + .slider{background:var(--accent)}
+.switch input:checked + .slider::before{transform:translateX(22px)}
+.auth-screen{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:var(--bg);padding:16px;overflow-y:auto}
+.auth-card{background:var(--card);border-radius:22px;padding:26px 22px;width:100%;max-width:380px;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);box-shadow:0 20px 60px rgba(0,0,0,.4);margin:auto}
+.auth-card h1{text-align:center;margin-bottom:20px;font-size:24px}
+.auth-tabs{display:flex;gap:6px;background:color-mix(in srgb,var(--text) 5%,transparent);padding:5px;border-radius:12px;margin-bottom:16px}
+.auth-tabs button{flex:1;padding:11px;border:none;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;cursor:pointer;font-family:inherit;font-size:13.5px;min-height:42px}
+.auth-tabs button.active{background:var(--accent);color:#fff}
+.auth-card input{width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--text) 15%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font-family:inherit;font-size:16px;min-height:50px}
+.auth-card input:focus{outline:none;border-color:var(--accent)}
+.auth-card button[type=submit]{width:100%;padding:14px;margin-top:6px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;min-height:50px}
+.auth-msg{text-align:center;color:#ff6b6b;font-size:13px;margin-top:12px;min-height:18px}
+.owner-hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px;padding-top:12px;border-top:1px dashed color-mix(in srgb,var(--text) 15%,transparent)}
+.owner-hint a{color:var(--accent);font-weight:700;text-decoration:none}
+.owner-setup{position:fixed;inset:0;display:none;place-items:center;z-index:200;background:var(--bg);padding:16px;overflow-y:auto}
+.owner-card{background:var(--card);border-radius:22px;padding:26px 22px;width:100%;max-width:400px;border:2px solid #ffd700;box-shadow:0 20px 60px rgba(255,215,0,.2);margin:auto}
+.owner-card h1{text-align:center;margin-bottom:8px;font-size:22px;color:#ffd700}
+.owner-card p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.5}
+.owner-card input{width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--text) 15%,transparent);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font-family:inherit;font-size:16px;min-height:50px}
+.owner-card input:focus{outline:none;border-color:#ffd700}
+.owner-card .owner-create{width:100%;padding:14px;margin-top:6px;border-radius:12px;border:none;background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a1a;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;min-height:50px}
+.owner-card .owner-back{width:100%;padding:12px;margin-top:8px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--text) 25%,transparent);background:transparent;color:var(--text);font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;min-height:46px}
+.owner-msg{text-align:center;color:#ff6b6b;font-size:13px;margin-top:10px;min-height:18px}
+.admin-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 25%,var(--card)),color-mix(in srgb,#ff5fa2 15%,var(--card)));border-radius:20px;padding:20px;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.admin-hero h2{font-size:20px;font-weight:900;margin-bottom:4px}
+.admin-hero p{font-size:12.5px;color:color-mix(in srgb,var(--text) 75%,transparent)}
+.admin-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.ov-card{background:color-mix(in srgb,var(--text) 4%,var(--card));border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;padding:14px 12px;text-align:center;position:relative;overflow:hidden}
+.ov-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 50%,#ffd700))}
+.ov-icon{font-size:24px;margin-bottom:6px}
+.ov-num{font-size:22px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:4px;font-weight:600}
+.admin-section{margin-bottom:14px}
+.admin-section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin-bottom:10px;padding-left:4px;display:flex;align-items:center;gap:8px}
+.admin-section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--text) 15%,transparent),transparent)}
+.user-card{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:16px;margin-bottom:10px;background:color-mix(in srgb,var(--text) 4%,var(--card));border:1px solid color-mix(in srgb,var(--text) 8%,transparent);flex-wrap:wrap}
+.user-card.banned{opacity:.5;border-color:#ff5a5a}
+.user-card.is-me{border-color:color-mix(in srgb,#ffd700 45%,transparent);background:color-mix(in srgb,#ffd700 5%,var(--card))}
+.user-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;flex-shrink:0}
+.avatar-owner{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a1a}
+.avatar-admin{background:linear-gradient(135deg,#6c5ce7,#4834d4)}
+.avatar-helper{background:linear-gradient(135deg,#3ddc84,#00b894);color:#062a17}
+.avatar-user{background:linear-gradient(135deg,#636e72,#2d3436)}
+.user-details{flex:1;min-width:150px}
+.user-name{font-weight:700;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.3}
+.user-stats-row{display:flex;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:2px}
+.user-actions{display:flex;gap:5px;flex-wrap:wrap;width:100%;margin-top:8px}
+.admin-btn{padding:8px 11px;border:none;border-radius:9px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:36px}
+.admin-btn.gold{background:color-mix(in srgb,#ffcc00 22%,transparent);color:#ffcc00}
+.admin-btn.danger{background:color-mix(in srgb,#ff5a5a 20%,transparent);color:#ff5a5a}
+.admin-btn.green{background:color-mix(in srgb,#3ddc84 22%,transparent);color:#3ddc84}
+.admin-btn.blue{background:color-mix(in srgb,#0984e3 22%,transparent);color:#74b9ff}
+.admin-btn.purple{background:color-mix(in srgb,#a55eea 22%,transparent);color:#a55eea}
+.admin-empty{color:var(--muted);text-align:center;padding:24px;font-size:13px;background:color-mix(in srgb,var(--text) 3%,transparent);border-radius:14px}
+.req-card{background:color-mix(in srgb,#ffcc00 8%,var(--card));border:1px solid color-mix(in srgb,#ffcc00 45%,transparent);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.req-info{flex:1;min-width:180px;font-size:13px;line-height:1.45}
+.req-info b{color:var(--accent)}
+.req-type{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;margin-right:5px;letter-spacing:.5px;text-transform:uppercase}
+.req-type.ban{background:color-mix(in srgb,#ff5a5a 25%,transparent);color:#ff5a5a}
+.req-type.delete{background:color-mix(in srgb,#ff5a5a 25%,transparent);color:#ff5a5a}
+.req-time{font-size:11px;color:var(--muted);margin-top:3px}
+.req-actions{display:flex;gap:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-bottom));transform:translate(-50%,30px);background:var(--card);color:var(--text);padding:13px 20px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:999;opacity:0;pointer-events:none;transition:.35s var(--spring);box-shadow:0 10px 40px rgba(0,0,0,.4);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#banOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+@media (max-width:520px){
+  .app{padding-left:calc(12px + var(--safe-left));padding-right:calc(12px + var(--safe-right))}
+  h1{font-size:20px}
+  .stat{padding:6px 10px;font-size:10px}
+  .stat b{font-size:13px}
+  .tabs{padding:5px;margin:12px 0}
+  .tabs button{min-width:auto;padding:10px 12px;font-size:13px;flex:1 1 auto}
+  .panel,.game-card{padding:14px}
+  .shop-item{padding:12px;gap:10px}
+  .shop-icon{width:44px;height:44px;font-size:22px}
+  .buy-btn{padding:10px 11px;font-size:12px;min-height:40px}
+  .admin-btn{font-size:11.5px;padding:7px 10px;min-height:34px}
+  .ov-num{font-size:19px}
+  .tap-timer{font-size:46px}
+  .tap-count{font-size:52px}
+}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <h1>Кли<span>кер</span></h1>
+    <div class="auth-tabs">
+      <button data-mode="login" class="active">Вход</button>
+      <button data-mode="register">Регистрация</button>
+    </div>
+    <form id="authForm">
+      <input type="text" id="authUsername" placeholder="Логин" required autocomplete="username" autocapitalize="off">
+      <input type="password" id="authPassword" placeholder="Пароль" required autocomplete="current-password">
+      <input type="password" id="authPassword2" placeholder="Повтори пароль" style="display:none" autocomplete="new-password">
+      <button type="submit" id="authSubmit">Войти</button>
+    </form>
+    <p id="authMsg" class="auth-msg"></p>
+    <p id="ownerHint" class="owner-hint" style="display:none">
+      Первый запуск сайта? <a href="?owner">👑 Настроить владельца</a>
+    </p>
+  </div>
+</div>
+
+<div id="ownerSetup" class="owner-setup">
+  <div class="owner-card">
+    <h1>👑 Создание владельца</h1>
+    <p>Этот экран доступен только по ссылке <code>?owner</code>. Придумайте логин и пароль владельца и запомните их — восстановить их не получится.</p>
+    <form id="ownerForm">
+      <input type="text" id="ownerUsername" placeholder="Логин владельца" value="owner" required autocapitalize="off">
+      <input type="password" id="ownerPassword" placeholder="Пароль (мин 6 символов)" required>
+      <input type="password" id="ownerPassword2" placeholder="Повтори пароль" required>
+      <button type="submit" class="owner-create">Создать владельца</button>
+    </form>
+    <button type="button" class="owner-back" id="ownerBackBtn">← Назад к входу</button>
+    <p id="ownerMsg" class="owner-msg"></p>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <header>
+    <h1>Кли<span>кер</span></h1>
+    <div class="stats">
+      <div class="stat lvl">Уровень<b id="playerLevel">1</b></div>
+      <div class="stat">Монеты<b id="score">0</b></div>
+      <div class="stat">/сек<b id="cps">0</b></div>
+      <div class="stat">Кликов<b id="totalClicks">0</b></div>
+    </div>
+  </header>
+  <div class="user-bar">
+    <span>👤 <b id="currentUserName"></b><span id="roleBadge" class="role-badge role-user">USER</span></span>
+    <button id="logoutBtn">Выйти</button>
+  </div>
+  <div class="xp-bar-wrap">
+    <div class="xp-bar"><div class="xp-bar-fill" id="xpFill"></div></div>
+    <div class="xp-bar-text" id="xpText">0 / 100 XP</div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="clicker" class="active">🖱️ Кликер</button>
+    <button data-tab="shop">🛒 Магазин</button>
+    <button data-tab="games">🎮 Игры</button>
+    <button data-tab="settings">⚙️ Настройки</button>
+    <button data-tab="admin" id="adminTabBtn" style="display:none">🛡️ Админ</button>
+  </nav>
+  <section id="tab-clicker" class="tab active">
+    <div class="float-layer" id="floatLayer"></div>
+    <button class="click-btn" id="clickBtn"><span id="bigScore">0</span><small id="perClick">+1 за клик</small></button>
+    <p class="hint">Жми по кругу и копи монеты 💰</p>
+  </section>
+  <section id="tab-shop" class="tab"><div id="shopList"></div></section>
+  <section id="tab-games" class="tab">
+    <div class="game-card">
+      <h2>🎡 Колесо фортуны</h2>
+      <p class="game-desc">Ставка 5% (мин 100). Выигрыш x0.5 до x10</p>
+      <div class="wheel-wrap"><div class="wheel-pointer"></div><div class="wheel" id="wheel"></div></div>
+      <button class="game-btn" id="spinWheelBtn">🎡 Крутить</button>
+    </div>
+    <div class="game-card">
+      <h2>⚡ Быстрые тапы</h2>
+      <p class="game-desc">10 сек тапай. Ставка 3% (мин 100). 15+ тапов = выигрыш</p>
+      <div class="tap-timer" id="tapTimer">10.0</div>
+      <div id="tapArea" style="display:none"><div class="tap-count" id="tapCount">0</div><div class="tap-target" id="tapTarget">👆</div></div>
+      <button class="game-btn" id="tapStartBtn">▶ Начать</button>
+    </div>
+    <div class="game-card">
+      <h2>🎲 Угадай число</h2>
+      <p class="game-desc">1-100, 7 попыток. Ставка 5% (мин 100)</p>
+      <div id="guessArea" style="display:none">
+        <div class="guess-info">Попыток: <span id="guessAttempts">7</span></div>
+        <div class="guess-result" id="guessResult">1-100</div>
+        <input type="number" class="number-input" id="guessInput" min="1" max="100" inputmode="numeric">
+        <button class="game-btn" id="guessSubmitBtn" style="margin-top:8px">Проверить</button>
+      </div>
+      <button class="game-btn" id="guessStartBtn" style="margin-top:8px">▶ Начать</button>
+    </div>
+  </section>
+  <section id="tab-settings" class="tab">
+    <div class="panel"><h2>Liquid Glass</h2><div class="glass-toggle"><span>🥃 Жидкое стекло</span><label class="switch"><input type="checkbox" id="glassToggle"><span class="slider"></span></label></div></div>
+    <div class="panel"><h2>Тема</h2><div class="theme-grid" id="themeGrid"></div></div>
+    <div class="panel"><h2>Свои цвета</h2>
+      <div class="row"><label>Акцент</label><input type="color" id="accentPicker" value="#6c5ce7"></div>
+      <div class="row"><label>Фон</label><input type="color" id="bgPicker" value="#0f0f1a"></div>
+      <div class="row"><label>Сброс</label><button class="buy-btn" id="resetColors" style="background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text)">Сброс</button></div>
+    </div>
+    <div class="panel"><h2>Музыка</h2>
+      <label class="btn-file">🎵 Загрузить<input type="file" id="musicFile" accept="audio/*" hidden></label>
+      <div class="music-row"><button class="play-btn" id="playPause">▶</button><span class="music-name" id="musicName">Не выбрана</span><input type="range" id="volume" min="0" max="1" step="0.01" value="0.5"></div>
+      <audio id="player" loop></audio>
+    </div>
+    <div class="panel"><h2>Аккаунт</h2>
+      <div class="row"><label>Сменить пароль</label><button class="buy-btn" id="changePassBtn">Изменить</button></div>
+      <div class="row"><label>Сбросить прогресс</label><button class="buy-btn" id="resetProgress" style="background:#ff5a5a">Сброс</button></div>
+    </div>
+  </section>
+  <section id="tab-admin" class="tab">
+    <div class="admin-hero"><h2>🛡️ Панель управления</h2><p>Полный контроль</p></div>
+    <div class="admin-overview">
+      <div class="ov-card"><div class="ov-icon">👥</div><div class="ov-num" id="ovUsers">0</div><div class="ov-lbl">Игроков</div></div>
+      <div class="ov-card"><div class="ov-icon">💰</div><div class="ov-num" id="ovCoins">0</div><div class="ov-lbl">Монет</div></div>
+      <div class="ov-card"><div class="ov-icon">👆</div><div class="ov-num" id="ovClicks">0</div><div class="ov-lbl">Кликов</div></div>
+      <div class="ov-card"><div class="ov-icon">🎖️</div><div class="ov-num" id="ovStaff">0</div><div class="ov-lbl">Персонал</div></div>
+    </div>
+    <div class="admin-section" id="adminRequestsPanel" style="display:none">
+      <div class="admin-section-title">📨 Запросы от персонала (<span id="reqCount">0</span>)</div>
+      <div id="adminRequestsList"></div>
+    </div>
+    <div class="admin-section"><div class="admin-section-title">Пользователи</div><div id="adminUsersList"></div></div>
+    <div class="admin-section"><div class="admin-section-title">Массовые</div>
+      <button class="gold-btn" id="adminMaxAll">✨ Улучшить всё на макс</button>
+      <button class="gold-btn" id="adminGiveAll">💰 Выдать монеты</button>
+      <button class="danger-btn" id="adminResetAll">🔄 Сбросить прогресс</button>
+      <button class="danger-btn" id="adminDeleteAll">🗑️ Удалить обычных</button>
+    </div>
+    <div class="admin-section" id="adminOwnerPanel" style="display:none"><div class="admin-section-title">Владелец</div>
+      <button class="gold-btn" id="adminExport">📤 Экспорт JSON</button>
+      <button class="gold-btn" id="adminImport">📥 Импорт JSON</button>
+      <button class="danger-btn" id="adminFactoryReset">⚙️ Заводской сброс</button>
+    </div>
+  </section>
+</div>
+
+<div id="banOverlay">
+  <div style="font-size:70px;margin-bottom:20px">🚫</div>
+  <div id="banText" style="font-size:18px;font-weight:800;color:#ff5a5a;margin-bottom:16px;max-width:400px;line-height:1.4">Обнаружен автокликер</div>
+  <div id="banTimer" style="font-size:36px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums">Осталось: ...</div>
+  <div style="margin-top:24px;color:#8888aa;font-size:13px;max-width:320px">Бан затронет и устройство — регистрация новых аккаунтов временно недоступна</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const KEY_ACC='clickerAccounts',KEY_CUR='clickerCurrentUser',KEY_REQ='clickerRequests';
+
+const THEMES={
+  dark:{name:'Тёмная',accent:'#6c5ce7',bg:'#0f0f1a',card:'#1a1a2e',text:'#fff',muted:'#8888aa'},
+  light:{name:'Светлая',accent:'#0984e3',bg:'#eef1f6',card:'#fff',text:'#12121c',muted:'#6b7280'},
+  neon:{name:'Неон',accent:'#00ffc8',bg:'#05050f',card:'#0e0e1e',text:'#e8fffb',muted:'#5f8f88'},
+  sunset:{name:'Закат',accent:'#ff7b54',bg:'#241326',card:'#33193a',text:'#ffeede',muted:'#b58fa8'},
+  forest:{name:'Лес',accent:'#3ddc84',bg:'#0b1a12',card:'#122a1d',text:'#e6fff0',muted:'#7fa892'},
+  candy:{name:'Розовая',accent:'#ff5fa2',bg:'#1a0d17',card:'#2a1424',text:'#ffe9f3',muted:'#b57b98'},
+  gold:{name:'Золото',accent:'#ffd700',bg:'#1a1400',card:'#2a2000',text:'#fffbe0',muted:'#b8a44a'},
+  ocean:{name:'Океан',accent:'#00a8ff',bg:'#001830',card:'#002b52',text:'#d9f2ff',muted:'#5fa3c4'}
+};
+
+const UPGRADES=[
+  {id:'c1',icon:'👆',name:'Сила клика',cat:'👆 Клик',base:10,growth:1.12,max:1000,d:()=>'+1 к клику'},
+  {id:'c2',icon:'💥',name:'Мега клик',cat:'👆 Клик',base:200,growth:1.13,max:1000,d:()=>'+10 к клику'},
+  {id:'c3',icon:'🔥',name:'Ультра клик',cat:'👆 Клик',base:5e3,growth:1.14,max:1000,d:()=>'+100 к клику'},
+  {id:'c4',icon:'⚡',name:'Гига клик',cat:'👆 Клик',base:1e5,growth:1.15,max:1000,d:()=>'+1000 к клику'},
+  {id:'c5',icon:'🌌',name:'Тера клик',cat:'👆 Клик',base:2e6,growth:1.16,max:1000,d:()=>'+10K к клику'},
+  {id:'c6',icon:'🌠',name:'Пета клик',cat:'👆 Клик',base:5e7,growth:1.17,max:1000,d:()=>'+100K к клику'},
+  {id:'c7',icon:'💫',name:'Экза клик',cat:'👆 Клик',base:1e9,growth:1.18,max:1000,d:()=>'+1M к клику'},
+  {id:'c8',icon:'🌟',name:'Нейтрон',cat:'👆 Клик',base:5e10,growth:1.19,max:1000,d:()=>'+10M к клику'},
+  {id:'a1',icon:'⚙️',name:'Автоклик',cat:'⚙️ Авто',base:50,growth:1.12,max:1000,d:()=>'+1/сек'},
+  {id:'a2',icon:'🚀',name:'Турбо',cat:'⚙️ Авто',base:1e3,growth:1.13,max:1000,d:()=>'+5/сек'},
+  {id:'a3',icon:'🌟',name:'Гипер',cat:'⚙️ Авто',base:3e4,growth:1.14,max:1000,d:()=>'+50/сек'},
+  {id:'a4',icon:'💫',name:'Мега авто',cat:'⚙️ Авто',base:1e6,growth:1.15,max:1000,d:()=>'+500/сек'},
+  {id:'a5',icon:'🛰️',name:'Супер авто',cat:'⚙️ Авто',base:5e7,growth:1.16,max:1000,d:()=>'+5K/сек'},
+  {id:'a6',icon:'🌌',name:'Квант авто',cat:'⚙️ Авто',base:2e9,growth:1.17,max:1000,d:()=>'+50K/сек'},
+  {id:'m1',icon:'✨',name:'Множитель I',cat:'✨ Множители',base:1e3,growth:1.25,max:1000,d:()=>'+1% ко всему'},
+  {id:'m2',icon:'👑',name:'Корона',cat:'✨ Множители',base:1e6,growth:1.27,max:1000,d:()=>'+2% ко всему'},
+  {id:'m3',icon:'💎',name:'Алмаз',cat:'✨ Множители',base:1e8,growth:1.29,max:1000,d:()=>'+3% ко всему'},
+  {id:'m4',icon:'🌈',name:'Радуга',cat:'✨ Множители',base:1e10,growth:1.31,max:1000,d:()=>'+5% ко всему'},
+  {id:'m5',icon:'🌠',name:'Космос',cat:'✨ Множители',base:1e12,growth:1.33,max:1000,d:()=>'+10% ко всему'},
+  {id:'k1',icon:'🎯',name:'Шанс крита',cat:'⚡ Криты',base:5e3,growth:1.15,max:1000,d:()=>'+0.5% шанс'},
+  {id:'k2',icon:'💢',name:'Мощь крита',cat:'⚡ Криты',base:5e4,growth:1.16,max:1000,d:()=>'+1 к силе'},
+  {id:'k3',icon:'🔥',name:'Удача крита',cat:'⚡ Криты',base:5e5,growth:1.18,max:1000,d:()=>'+0.3% шанс'},
+  {id:'k4',icon:'🌪️',name:'Шторм крита',cat:'⚡ Криты',base:5e7,growth:1.2,max:1000,d:()=>'+1% шанс'},
+  {id:'s1',icon:'🍀',name:'Удача',cat:'🌟 Спец',base:2e5,growth:1.18,max:1000,d:()=>'+1% к пассиву'},
+  {id:'s2',icon:'🎪',name:'Комбо',cat:'🌟 Спец',base:1e5,growth:1.18,max:1000,d:()=>'+2% к клику'},
+  {id:'s3',icon:'🩸',name:'Вампиризм',cat:'🌟 Спец',base:1e6,growth:1.19,max:1000,d:()=>'+1/сек'},
+  {id:'s4',icon:'🎰',name:'Джекпот',cat:'🌟 Спец',base:1e7,growth:1.22,max:1000,d:()=>'+0.1% шанс x50'},
+  {id:'s5',icon:'💪',name:'Бог кликов',cat:'🌟 Спец',base:1e8,growth:1.25,max:1000,d:()=>'+5% к клику'}
+];
+const WHEEL_VALUES=[0.5,1,1.5,2,3,5,7,10];
+
+/* ===== АНТИЧИТ ===== */
+let clickTimestamps = [];
+let bannedDevices = {};
+const BAN_MINUTES = 1;
+const BAN_DAY_MIN = 24 * 60;
+const MAX_VIOLATIONS_BEFORE_DAY = 3;
+const VIOLATION_WINDOW_MS = 24 * 3600 * 1000;
+
+let accounts={},requests=[],currentUser=null,state=null,shopCards=[],authMode='login';
+let wheelRotation=0,wheelSpinning=false;
+let tapGame={active:false,count:0,endTime:0,interval:null,cost:0};
+let guessGame={active:false,target:0,attemptsUsed:0,cost:0};
+
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0}return String(h)};
+const fmt=n=>{
+  if(!isFinite(n))return '∞';
+  n=Math.floor(n);if(n<0)return '0';if(n<1000)return String(n);
+  if(n>=1e42)return n.toExponential(2);
+  const u=['','К','М','Б','Т','Кв','Кн','Ск','Сп','Ок','Нн','Дц','Ун','До'];
+  let i=0;while(n>=1000&&i<u.length-1){n/=1000;i++}
+  return (n<10?n.toFixed(2):n<100?n.toFixed(1):Math.floor(n))+u[i];
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== РОЛИ (из accounts) ===== */
+const getRole=name=>{
+  const a=accounts[name];
+  return (a&&a.role)||'user';
+};
+const myRole=()=>currentUser?getRole(currentUser):null;
+const isOwner=()=>myRole()==='owner';
+const isAdmin=()=>myRole()==='owner'||myRole()==='admin';
+const isStaff=()=>['owner','admin','helper'].includes(myRole());
+const canManage=t=>{
+  const m=myRole(),tr=getRole(t);
+  if(m==='owner')return true;
+  if(m==='admin')return tr==='user'||tr==='helper';
+  if(m==='helper')return tr==='user';
+  return false;
+};
+const hasOwner=()=>Object.keys(accounts).some(n=>getRole(n)==='owner');
+
+/* ===== ХРАНИЛИЩЕ ===== */
+const loadAccounts=()=>{
+  try{
+    accounts=JSON.parse(localStorage.getItem(KEY_ACC)||'{}')||{};
+    bannedDevices=JSON.parse(localStorage.getItem('clickerBannedDevices')||'{}')||{};
+  }catch(e){accounts={};bannedDevices={}}
+};
+const saveAccounts=()=>{
+  try{
+    localStorage.setItem(KEY_ACC,JSON.stringify(accounts));
+    localStorage.setItem('clickerBannedDevices',JSON.stringify(bannedDevices));
+  }catch(e){toast('Хранилище переполнено')}
+};
+const save=saveAccounts;
+
+const loadRequests=()=>{try{requests=JSON.parse(localStorage.getItem(KEY_REQ)||'[]')||[]}catch(e){requests=[]}};
+const saveRequests=()=>{try{localStorage.setItem(KEY_REQ,JSON.stringify(requests))}catch(e){}};
+
+const createRequest=(type,target)=>{
+  if(!currentUser)return false;
+  if(getRole(target)==='owner')return false;
+  const exists=requests.find(r=>r.type===type&&r.target===target&&r.by===currentUser);
+  if(exists){toast('📨 Запрос уже отправлен владельцу');return false}
+  requests.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,8),type,target,by:currentUser,time:Date.now()});
+  saveRequests();updateAdminBadge();
+  return true;
+};
+
+const updateAdminBadge=()=>{
+  const btn=$('#adminTabBtn');
+  if(!btn)return;
+  if(isOwner()&&requests.length>0){
+    btn.textContent='🛡️ Админ ('+requests.length+')';
+  }else{
+    btn.textContent='🛡️ Админ';
+  }
+};
+
+const emptyLevels=()=>{const l={};UPGRADES.forEach(u=>l[u.id]=0);return l};
+const createAccount=(pass,role)=>({pass,role:role||'user',score:0,totalClicks:0,levels:emptyLevels(),playerLevel:1,xp:0,banned:false,bannedUntil:0,violations:[],glassMode:false,theme:'dark',customAccent:'',customBg:'',volume:0.5,musicData:'',musicName:'',createdAt:Date.now()});
+
+const ensureFields=acc=>{
+  if(acc.score===undefined)acc.score=0;
+  if(acc.totalClicks===undefined)acc.totalClicks=0;
+  if(acc.playerLevel===undefined)acc.playerLevel=1;
+  if(acc.xp===undefined)acc.xp=0;
+  if(!acc.levels)acc.levels={};
+  UPGRADES.forEach(u=>{if(acc.levels[u.id]===undefined)acc.levels[u.id]=0});
+  if(acc.theme===undefined)acc.theme='dark';
+  if(acc.customAccent===undefined)acc.customAccent='';
+  if(acc.customBg===undefined)acc.customBg='';
+  if(acc.volume===undefined)acc.volume=0.5;
+  if(acc.musicData===undefined)acc.musicData='';
+  if(acc.musicName===undefined)acc.musicName='';
+  if(acc.banned===undefined)acc.banned=false;
+  if(acc.bannedUntil===undefined)acc.bannedUntil=0;
+  if(!Array.isArray(acc.violations))acc.violations=[];
+  if(acc.glassMode===undefined)acc.glassMode=false;
+  if(acc.role===undefined)acc.role='user';
+  return acc;
+};
+
+/* ===== АНТИЧИТ ===== */
+function getDeviceId(){
+  try{
+    const str = navigator.userAgent + navigator.language + screen.width + 'x' + screen.height + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    let h = 0;
+    for (let i = 0; i < str.length; i++){ h = ((h<<5)-h) + str.charCodeAt(i); h |= 0; }
+    return 'dev_' + Math.abs(h);
+  }catch(e){ return 'dev_unknown'; }
+}
+function formatBanTime(ms){
+  if (ms <= 0) return '0с';
+  const sec = Math.ceil(ms/1000);
+  if (sec < 60) return sec + 'с';
+  const min = Math.ceil(sec/60);
+  if (min < 60) return min + 'м';
+  const hours = Math.ceil(min/60);
+  if (hours < 24) return hours + 'ч';
+  return Math.ceil(hours/24) + 'д';
+}
+function checkDeviceBan(){
+  const devId = getDeviceId();
+  const d = bannedDevices[devId];
+  if (d && d.until > Date.now()) {
+    return { banned: true, until: d.until, remaining: d.until - Date.now() };
+  }
+  return { banned: false };
+}
+function detectAutoClick(){
+  const now = performance.now();
+  clickTimestamps.push(now);
+  if (clickTimestamps.length > 20) clickTimestamps.shift();
+  if (clickTimestamps.length < 12) return false;
+  let tooFast = 0;
+  for (let i = 1; i < clickTimestamps.length; i++){
+    if (clickTimestamps[i] - clickTimestamps[i-1] < 35) tooFast++;
+  }
+  return tooFast >= 8;
+}
+function registerViolation(name){
+  const acc = accounts[name];
+  if (!acc) return { banMinutes: 0 };
+  if (!Array.isArray(acc.violations)) acc.violations = [];
+  const cutoff = Date.now() - VIOLATION_WINDOW_MS;
+  acc.violations = acc.violations.filter(t => t > cutoff);
+  acc.violations.push(Date.now());
+  const banMinutes = acc.violations.length >= MAX_VIOLATIONS_BEFORE_DAY ? BAN_DAY_MIN : BAN_MINUTES;
+  const until = Date.now() + banMinutes * 60 * 1000;
+  acc.banned = true;
+  acc.bannedUntil = until;
+  const devId = getDeviceId();
+  bannedDevices[devId] = { until, byUser: name, violations: acc.violations.length };
+  saveAccounts();
+  if (name === currentUser) showBanScreen(until, acc.violations.length);
+  return { until, banMinutes, violations: acc.violations.length };
+}
+function showBanScreen(until, violations){
+  const box = document.getElementById('banOverlay');
+  if (!box) return;
+  box.style.display = 'flex';
+  const text = document.getElementById('banText');
+  const timerEl = document.getElementById('banTimer');
+  if (text) {
+    text.textContent = violations >= MAX_VIOLATIONS_BEFORE_DAY
+      ? '🚫 Автокликер (3+ нарушений). Бан на 24 часа.'
+      : '🚫 Обнаружен автокликер. Бан на 1 минуту.';
+  }
+  const upd = () => {
+    const remain = until - Date.now();
+    if (remain <= 0) {
+      box.style.display = 'none';
+      if (state) { state.banned = false; state.bannedUntil = 0; saveAccounts(); }
+      clearInterval(window._banTicker);
+      location.reload();
+      return;
+    }
+    if (timerEl) timerEl.textContent = 'Осталось: ' + formatBanTime(remain);
+  };
+  upd();
+  clearInterval(window._banTicker);
+  window._banTicker = setInterval(upd, 500);
+}
+
+const levelBonus=()=>1+(state.playerLevel-1)*0.05;
+const totalMult=()=>(1+(state.levels.m1||0)*0.01)*(1+(state.levels.m2||0)*0.02)*(1+(state.levels.m3||0)*0.03)*(1+(state.levels.m4||0)*0.05)*(1+(state.levels.m5||0)*0.1)*levelBonus();
+const clickPower=()=>{
+  const L=state.levels;
+  const b=1+L.c1+L.c2*10+L.c3*100+L.c4*1000+L.c5*1e4+L.c6*1e5+L.c7*1e6+L.c8*1e7;
+  return b*totalMult()*(1+(L.s2||0)*0.02)*(1+(L.s5||0)*0.05);
+};
+const autoRate=()=>{
+  const L=state.levels;
+  const b=L.a1+L.a2*5+L.a3*50+L.a4*500+L.a5*5000+L.a6*50000+L.s3;
+  return b*totalMult()*(1+(L.s1||0)*0.01);
+};
+const critChance=()=>Math.min(0.95,(state.levels.k1||0)*0.005+(state.levels.k3||0)*0.003+(state.levels.k4||0)*0.01);
+const critPower=()=>5*Math.pow(2,(state.levels.k2||0)/10);
+const jackpotChance=()=>Math.min(0.5,(state.levels.s4||0)*0.001);
+const getCost=u=>Math.floor(u.base*Math.pow(u.growth,state.levels[u.id]));
+const isMaxed=u=>state.levels[u.id]>=u.max;
+const maxAllFor=acc=>{UPGRADES.forEach(u=>acc.levels[u.id]=u.max)};
+const maxProfileFor=acc=>{
+  maxAllFor(acc);
+  acc.playerLevel=1000;
+  acc.xp=0;
+};
+
+const xpNeeded=lvl=>Math.floor(100+(lvl-1)*50);
+const addXp=amt=>{
+  if(!state||amt<=0)return;
+  state.xp+=amt;
+  let leveled=false;
+  while(state.xp>=xpNeeded(state.playerLevel)){
+    state.xp-=xpNeeded(state.playerLevel);
+    state.playerLevel++;leveled=true;
+  }
+  if(leveled){toast('🎉 Уровень '+state.playerLevel+'! +5% ко всему');updateUI()}
+  updateXPBar();
+};
+const updateXPBar=()=>{
+  if(!state)return;
+  const need=xpNeeded(state.playerLevel);
+  const pct=Math.min(100,(state.xp/need)*100);
+  $('#xpFill').style.width=pct+'%';
+  $('#xpText').textContent=fmt(state.xp)+' / '+fmt(need)+' XP';
+  $('#playerLevel').textContent=state.playerLevel;
+};
+
+const applyTheme=(name,acc,bg)=>{
+  const t=THEMES[name]||THEMES.dark,r=document.documentElement.style;
+  r.setProperty('--accent',acc||t.accent);r.setProperty('--bg',bg||t.bg);
+  r.setProperty('--card',t.card);r.setProperty('--text',t.text);r.setProperty('--muted',t.muted);
+};
+const applyStateTheme=()=>state?applyTheme(state.theme,state.customAccent,state.customBg):applyTheme('dark','','');
+const applyGlass=()=>document.body.classList.toggle('glass',!!(state&&state.glassMode));
+
+const buildThemeGrid=()=>{
+  const grid=$('#themeGrid');grid.innerHTML='';
+  Object.entries(THEMES).forEach(([k,t])=>{
+    const btn=document.createElement('button');
+    btn.className='theme-btn'+(state.theme===k?' active':'');
+    btn.dataset.theme=k;
+    btn.innerHTML='<span class="swatch" style="background:linear-gradient(135deg,'+t.accent+','+t.bg+')"></span>'+t.name;
+    btn.onclick=()=>{
+      state.theme=k;state.customAccent='';state.customBg='';
+      applyStateTheme();syncPickers();
+      document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme===k));
+      save();
+    };
+    grid.appendChild(btn);
+  });
+};
+const syncPickers=()=>{
+  const t=THEMES[state.theme]||THEMES.dark;
+  $('#accentPicker').value=state.customAccent||t.accent;
+  $('#bgPicker').value=state.customBg||t.bg;
+  $('#glassToggle').checked=!!state.glassMode;
+};
+
+const buildShop=()=>{
+  const list=$('#shopList');list.innerHTML='';shopCards=[];
+  const cats={};
+  UPGRADES.forEach(u=>{(cats[u.cat]=cats[u.cat]||[]).push(u)});
+  Object.entries(cats).forEach(([cat,items])=>{
+    const h=document.createElement('div');h.className='shop-cat';h.textContent=cat;list.appendChild(h);
+    items.forEach(upg=>{
+      const card=document.createElement('div');
+      card.className='shop-item';
+      card.innerHTML='<div class="shop-icon">'+upg.icon+'</div><div class="shop-info"><div class="shop-name">'+upg.name+' <span class="lvl">0</span></div><div class="shop-desc"></div></div><button class="buy-btn">Купить</button>';
+      const btn=card.querySelector('.buy-btn');
+      btn.onclick=()=>buy(upg);
+      list.appendChild(card);
+      shopCards.push({card,btn,upg,lvlEl:card.querySelector('.lvl'),descEl:card.querySelector('.shop-desc')});
+    });
+  });
+  refreshShop();
+};
+const refreshShop=()=>{
+  shopCards.forEach(c=>{
+    c.descEl.textContent=c.upg.d();
+    if(isMaxed(c.upg)){
+      c.lvlEl.textContent='МАКС';c.btn.textContent='МАКС';c.btn.disabled=true;
+      c.card.classList.add('maxed');c.card.classList.remove('affordable');
+    }else{
+      c.lvlEl.textContent=state.levels[c.upg.id]+'/'+c.upg.max;
+      c.btn.textContent='Купить · '+fmt(getCost(c.upg));
+      c.card.classList.remove('maxed');
+    }
+  });
+};
+const buy=upg=>{
+  if(isMaxed(upg))return;
+  const cost=getCost(upg);
+  if(state.score<cost)return;
+  state.score-=cost;state.levels[upg.id]++;
+  addXp(5);refreshShop();updateUI();save();
+  toast(upg.icon+' '+upg.name+' → '+state.levels[upg.id]+'/'+upg.max);
+};
+
+const updateUI=()=>{
+  if(!state)return;
+  $('#score').textContent=fmt(state.score);
+  $('#bigScore').textContent=fmt(state.score);
+  $('#perClick').textContent='+'+fmt(clickPower())+' за клик';
+  $('#cps').textContent=fmt(autoRate());
+  $('#totalClicks').textContent=fmt(state.totalClicks);
+  shopCards.forEach(c=>{
+    if(isMaxed(c.upg)){c.btn.disabled=true;c.card.classList.remove('affordable');return}
+    const can=state.score>=getCost(c.upg);
+    c.btn.disabled=!can;
+    c.card.classList.toggle('affordable',can);
+  });
+};
+
+const clickBtn=$('#clickBtn'),floatLayer=$('#floatLayer');
+const handleTap=e=>{
+  if(!state)return;
+  if (state.bannedUntil && state.bannedUntil > Date.now()) {
+    showBanScreen(state.bannedUntil, (state.violations||[]).length);
+    return;
+  }
+  if (getRole(currentUser) !== 'owner' && detectAutoClick()) {
+    const r = registerViolation(currentUser);
+    toast('🚫 Автокликер! Бан на ' + r.banMinutes + 'м');
+    return;
+  }
+  let gain=clickPower(),crit=false,jack=false;
+  if(Math.random()<critChance()){gain*=critPower();crit=true}
+  if(Math.random()<jackpotChance()){gain*=50;jack=true}
+  state.score+=gain;state.totalClicks++;
+  addXp(1);
+  const pt=e;
+  const r=floatLayer.getBoundingClientRect();
+  const x=(pt.clientX||0)-r.left,y=(pt.clientY||0)-r.top;
+  const cls=jack?'jackpot':crit?'crit':'';
+  const pre=jack?'🎰 ':crit?'⚡ ':'';
+  spawnFloat(x,y,pre+'+'+fmt(gain),cls);
+  if(jack)spawnParticles(x,y,'#00ffb3',14);
+  else if(crit)spawnParticles(x,y,'#ffcc00',8);
+  createRipple(pt.clientX,pt.clientY);
+  clickBtn.classList.remove('pop');void clickBtn.offsetWidth;clickBtn.classList.add('pop');
+  updateUI();
+};
+clickBtn.onpointerdown=handleTap;
+clickBtn.oncontextmenu=e=>e.preventDefault();
+
+const createRipple=(x,y)=>{
+  const r=document.createElement('span');
+  r.className='ripple';
+  r.style.width=r.style.height='80px';
+  r.style.left=(x-40)+'px';r.style.top=(y-40)+'px';
+  document.body.appendChild(r);
+  setTimeout(()=>r.remove(),700);
+};
+const spawnFloat=(x,y,text,cls)=>{
+  const el=document.createElement('div');
+  el.className='float-num'+(cls?' '+cls:'');
+  el.textContent=text;el.style.left=x+'px';el.style.top=y+'px';
+  floatLayer.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+};
+const spawnParticles=(x,y,color,count)=>{
+  for(let i=0;i<count;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.left=x+'px';p.style.top=y+'px';
+    p.style.background=color;p.style.boxShadow='0 0 10px '+color;
+    const angle=(Math.PI*2*i)/count+Math.random()*0.5;
+    const dist=50+Math.random()*60;
+    p.style.setProperty('--tx',Math.cos(angle)*dist+'px');
+    p.style.setProperty('--ty',Math.sin(angle)*dist+'px');
+    floatLayer.appendChild(p);
+    setTimeout(()=>p.remove(),900);
+  }
+};
+
+let last=performance.now();
+const loop=now=>{
+  const dt=Math.min((now-last)/1000,0.25);last=now;
+  if(state){const p=autoRate()*dt;if(p>0){state.score+=p;updateUI()}}
+  requestAnimationFrame(loop);
+};
+
+const player=$('#player'),playPauseBtn=$('#playPause');
+const setPlayIcon=()=>{playPauseBtn.textContent=(!player.paused&&player.src)?'❚❚':'▶'};
+const applyMusic=()=>{
+  player.src=state.musicData||'';
+  player.volume=state.volume;
+  $('#musicName').textContent=state.musicName||'Не выбрана';
+  $('#volume').value=state.volume;
+  setPlayIcon();
+};
+
+const showAuth=()=>{
+  $('#app').style.display='none';$('#authScreen').style.display='grid';
+  $('#ownerSetup').style.display='none';
+  $('#authMsg').textContent='';$('#authForm').reset();
+  $('#authPassword2').style.display=authMode==='register'?'block':'none';
+  player.pause();applyTheme('dark','','');document.body.classList.remove('glass');
+  const hint=$('#ownerHint');
+  if(hint)hint.style.display=hasOwner()?'none':'block';
+};
+const showOwnerSetup=()=>{
+  $('#authScreen').style.display='none';
+  $('#app').style.display='none';
+  $('#ownerSetup').style.display='grid';
+  $('#ownerMsg').textContent='';
+  $('#ownerForm').reset();
+  $('#ownerUsername').value='owner';
+};
+const hideOwnerSetup=()=>{
+  $('#ownerSetup').style.display='none';
+  // Убираем ?owner из URL
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  showAuth();
+};
+
+const updateRoleBadge=()=>{
+  const b=$('#roleBadge'),r=myRole();b.className='role-badge';
+  if(r==='owner'){b.classList.add('role-owner');b.textContent='OWNER'}
+  else if(r==='admin'){b.classList.add('role-admin');b.textContent='ADMIN'}
+  else if(r==='helper'){b.classList.add('role-helper');b.textContent='ПОМОЩНИК'}
+  else{b.classList.add('role-user');b.textContent='USER'}
+};
+const startApp=()=>{
+  if (state && state.bannedUntil && state.bannedUntil > Date.now() && getRole(currentUser) !== 'owner') {
+    showBanScreen(state.bannedUntil, (state.violations||[]).length);
+    return;
+  }
+  $('#ownerSetup').style.display='none';
+  $('#authScreen').style.display='none';$('#app').style.display='block';
+  $('#currentUserName').textContent=currentUser;updateRoleBadge();
+  $('#adminTabBtn').style.display=isStaff()?'':'none';
+  $('#adminOwnerPanel').style.display=isOwner()?'':'none';
+  applyStateTheme();applyGlass();
+  buildThemeGrid();syncPickers();buildShop();updateUI();applyMusic();updateXPBar();buildWheel();
+  loadRequests();updateAdminBadge();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='clicker'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-clicker'));
+  if(isOwner()&&requests.length>0){
+    setTimeout(()=>toast('📨 У вас '+requests.length+' запрос(ов) от персонала'),600);
+  }
+};
+
+/* ===== СОЗДАНИЕ ВЛАДЕЛЬЦА (только через ?owner) ===== */
+const createOwner=(username,password,password2)=>{
+  username=username.trim();
+  if(username.length<2)return{ok:false,msg:'Логин минимум 2 символа'};
+  if(username.length>24)return{ok:false,msg:'Логин максимум 24'};
+  if(/[<>"'&]/.test(username))return{ok:false,msg:'Недопустимые символы'};
+  if(accounts[username])return{ok:false,msg:'Логин уже занят'};
+  if(password.length<6)return{ok:false,msg:'Пароль минимум 6 символов'};
+  if(password!==password2)return{ok:false,msg:'Пароли не совпадают'};
+  accounts[username]=ensureFields(createAccount(hash(password),'owner'));
+  saveAccounts();
+  currentUser=username;
+  state=accounts[username];
+  localStorage.setItem(KEY_CUR,username);
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  startApp();
+  toast('👑 Владелец создан! Не забудьте пароль');
+  return{ok:true};
+};
+
+/* ===== ЛОГИН / РЕГИСТРАЦИЯ ===== */
+const login=(u,p)=>{
+  const acc=accounts[u];
+  if(!acc)return{ok:false,msg:'Пользователь не найден'};
+  if(acc.pass!==hash(p))return{ok:false,msg:'Неверный пароль'};
+
+  const bUntil = acc.bannedUntil || 0;
+  if (bUntil > Date.now() && getRole(u) !== 'owner') {
+    return { ok:false, msg:'Забанен до ' + new Date(bUntil).toLocaleString('ru-RU') + ' (осталось ' + formatBanTime(bUntil - Date.now()) + ')' };
+  }
+  if (bUntil > 0 && bUntil <= Date.now()) {
+    acc.banned = false;
+    acc.bannedUntil = 0;
+    saveAccounts();
+  }
+  if (acc.banned && getRole(u) !== 'owner') return { ok:false, msg:'Аккаунт заблокирован' };
+
+  if (getRole(u) !== 'owner') {
+    const dev = checkDeviceBan();
+    if (dev.banned) {
+      return { ok:false, msg:'Устройство забанено. Осталось ' + formatBanTime(dev.remaining) };
+    }
+  }
+
+  currentUser=u;state=ensureFields(acc);
+  localStorage.setItem(KEY_CUR,u);startApp();
+  return{ok:true};
+};
+
+/* Всегда создаёт обычного пользователя (role: 'user') */
+const register=(u,p,p2)=>{
+  u=u.trim();
+  const dev = checkDeviceBan();
+  if (dev.banned) {
+    return { ok:false, msg:'Устройство забанено за автокликер. Осталось ' + formatBanTime(dev.remaining) };
+  }
+  if(u.length<2)return{ok:false,msg:'Логин минимум 2 символа'};
+  if(u.length>24)return{ok:false,msg:'Логин максимум 24'};
+  if(/[<>"'&]/.test(u))return{ok:false,msg:'Недопустимые символы'};
+  if(accounts[u])return{ok:false,msg:'Логин занят'};
+  if(p.length<4)return{ok:false,msg:'Пароль минимум 4'};
+  if(p!==p2)return{ok:false,msg:'Пароли не совпадают'};
+  // Регистрация ВСЕГДА создаёт обычного пользователя
+  accounts[u]=ensureFields(createAccount(hash(p),'user'));
+  saveAccounts();return login(u,p);
+};
+
+const logout=()=>{
+  save();player.pause();player.src='';
+  currentUser=null;state=null;
+  localStorage.removeItem(KEY_CUR);showAuth();
+};
+
+const buildWheel=()=>{
+  const wheel=$('#wheel');
+  wheel.querySelectorAll('.wheel-label').forEach(l=>l.remove());
+  const labels=['x0.5','x1','x1.5','x2','x3','x5','x7','x10'];
+  for(let i=0;i<8;i++){
+    const angle=(i*45+22.5)*Math.PI/180;
+    const x=50+Math.sin(angle)*36,y=50-Math.cos(angle)*36;
+    const label=document.createElement('div');
+    label.className='wheel-label';label.textContent=labels[i];
+    label.style.left=x+'%';label.style.top=y+'%';
+    wheel.appendChild(label);
+  }
+};
+
+$('#spinWheelBtn').onclick=()=>{
+  if(wheelSpinning||!state)return;
+  const stake=Math.max(Math.floor(state.score*0.05),100);
+  if(state.score<stake)return toast('Мало монет (нужно '+fmt(stake)+')');
+  state.score-=stake;updateUI();
+  wheelSpinning=true;$('#spinWheelBtn').disabled=true;$('#spinWheelBtn').textContent='🎡 Крутится...';
+  const sector=Math.floor(Math.random()*8);
+  const targetAngle=360-(sector*45+22.5);
+  const currentAngle=((wheelRotation%360)+360)%360;
+  const diff=(targetAngle-currentAngle+360)%360;
+  wheelRotation+=360*5+diff;
+  $('#wheel').style.transform='rotate('+wheelRotation+'deg)';
+  setTimeout(()=>{
+    const mult=WHEEL_VALUES[sector];
+    const payout=Math.floor(stake*mult);
+    state.score+=payout;
+    wheelSpinning=false;$('#spinWheelBtn').disabled=false;$('#spinWheelBtn').textContent='🎡 Крутить';
+    if(mult>=1){toast('🎉 x'+mult+' → +'+fmt(payout));addXp(mult>=5?20:10)}
+    else{toast('😢 x'+mult+' → потерял '+fmt(stake-payout))}
+    updateUI();save();
+  },4200);
+};
+
+$('#tapStartBtn').onclick=()=>{
+  if(tapGame.active||!state)return;
+  const stake=Math.max(Math.floor(state.score*0.03),100);
+  if(state.score<stake)return toast('Мало монет (нужно '+fmt(stake)+')');
+  state.score-=stake;
+  tapGame={active:true,count:0,endTime:Date.now()+10000,interval:null,cost:stake};
+  $('#tapArea').style.display='block';$('#tapCount').textContent='0';
+  $('#tapStartBtn').disabled=true;$('#tapStartBtn').textContent='⏳ Игра идёт...';
+  $('#tapTimer').textContent='10.0';updateUI();
+  tapGame.interval=setInterval(()=>{
+    const remain=Math.max(0,(tapGame.endTime-Date.now())/1000);
+    $('#tapTimer').textContent=remain.toFixed(1);
+    if(remain<=0)endTapGame();
+  },100);
+};
+
+const endTapGame=()=>{
+  clearInterval(tapGame.interval);
+  tapGame.active=false;
+  $('#tapStartBtn').disabled=false;$('#tapStartBtn').textContent='▶ Начать';
+  $('#tapArea').style.display='none';$('#tapTimer').textContent='10.0';
+  const c=tapGame.count;
+  let payout=0;
+  if(c>=15)payout=Math.floor(tapGame.cost*Math.min(3,1+(c-15)/10));
+  state.score+=payout;
+  if(payout>0){toast('🎉 '+c+' тапов → +'+fmt(payout));addXp(c)}
+  else{toast('😢 '+c+' тапов — мало (нужно 15+)')}
+  updateUI();save();
+};
+
+$('#tapTarget').onpointerdown=()=>{
+  if(!tapGame.active)return;
+  tapGame.count++;$('#tapCount').textContent=tapGame.count;
+};
+
+$('#guessStartBtn').onclick=()=>{
+  if(guessGame.active||!state)return;
+  const stake=Math.max(Math.floor(state.score*0.05),100);
+  if(state.score<stake)return toast('Мало монет (нужно '+fmt(stake)+')');
+  state.score-=stake;
+  guessGame={active:true,target:Math.floor(Math.random()*100)+1,attemptsUsed:0,cost:stake};
+  $('#guessStartBtn').style.display='none';$('#guessArea').style.display='block';
+  $('#guessAttempts').textContent='7';$('#guessResult').textContent='1-100';
+  $('#guessInput').value='';updateUI();
+};
+
+$('#guessSubmitBtn').onclick=()=>{
+  if(!guessGame.active)return;
+  const v=parseInt($('#guessInput').value);
+  if(!v||v<1||v>100)return toast('Число от 1 до 100');
+  guessGame.attemptsUsed++;
+  const remaining=7-guessGame.attemptsUsed;
+  $('#guessAttempts').textContent=remaining;
+  if(v===guessGame.target){
+    const payout=Math.floor(guessGame.cost*(8-guessGame.attemptsUsed));
+    state.score+=payout;guessGame.active=false;
+    $('#guessResult').textContent='🎉 Угадал! +'+fmt(payout);
+    toast('🎉 Угадал! +'+fmt(payout));addXp(20);
+    setTimeout(()=>{$('#guessArea').style.display='none';$('#guessStartBtn').style.display='block'},2000);
+    updateUI();save();
+  }else if(remaining<=0){
+    guessGame.active=false;
+    $('#guessResult').textContent='❌ Было: '+guessGame.target;
+    toast('❌ Проиграл '+fmt(guessGame.cost));
+    setTimeout(()=>{$('#guessArea').style.display='none';$('#guessStartBtn').style.display='block'},2000);
+    updateUI();save();
+  }else if(v<guessGame.target){$('#guessResult').textContent='⬆️ Больше'}
+  else{$('#guessResult').textContent='⬇️ Меньше'}
+  $('#guessInput').value='';
+};
+
+const renderRequests=()=>{
+  const panel=$('#adminRequestsPanel');
+  const list=$('#adminRequestsList');
+  if(!panel||!list)return;
+  if(!isOwner()||requests.length===0){panel.style.display='none';return}
+  panel.style.display='block';
+  $('#reqCount').textContent=requests.length;
+  list.innerHTML='';
+  requests.forEach(req=>{
+    const acc=accounts[req.target];
+    const typeLabel=req.type==='ban'?'🚫 Бан':'🗑️ Удаление';
+    const d=new Date(req.time);
+    const timeStr=d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const card=document.createElement('div');
+    card.className='req-card';
+    card.innerHTML=
+      '<div class="req-info">'+
+        '<div><span class="req-type '+req.type+'">'+typeLabel+'</span><b>'+esc(req.by)+'</b> → <b>'+esc(req.target)+'</b></div>'+
+        '<div class="req-time">'+timeStr+(acc?'':' · ⚠️ цель не найдена')+'</div>'+
+      '</div>'+
+      '<div class="req-actions">'+
+        '<button class="admin-btn green" data-approve="'+req.id+'">✅ Принять</button>'+
+        '<button class="admin-btn danger" data-reject="'+req.id+'">❌ Отклонить</button>'+
+      '</div>';
+    card.querySelector('[data-approve]').onclick=()=>approveRequest(req.id);
+    card.querySelector('[data-reject]').onclick=()=>rejectRequest(req.id);
+    list.appendChild(card);
+  });
+};
+
+const approveRequest=(reqId)=>{
+  if(!isOwner())return toast('Только владелец');
+  const idx=requests.findIndex(r=>r.id===reqId);
+  if(idx<0)return;
+  const req=requests[idx];
+  const acc=accounts[req.target];
+  if(!acc){
+    requests.splice(idx,1);saveRequests();renderAdmin();
+    toast('⚠️ Цель не найдена — запрос отклонён');return;
+  }
+  if(getRole(req.target)==='owner'){
+    requests.splice(idx,1);saveRequests();renderAdmin();
+    toast('🚫 Нельзя трогать владельца');return;
+  }
+  if(!confirm('Применить "'+(req.type==='ban'?'бан':'удаление')+'" к "'+req.target+'"? Действие необратимо.'))return;
+  if(req.type==='ban'){
+    acc.banned=true;
+    toast('✅ Бан применён: '+req.target);
+  }else if(req.type==='delete'){
+    delete accounts[req.target];
+    toast('✅ Аккаунт удалён: '+req.target);
+  }
+  requests.splice(idx,1);
+  saveRequests();saveAccounts();renderAdmin();
+};
+
+const rejectRequest=(reqId)=>{
+  if(!isOwner())return toast('Только владелец');
+  const idx=requests.findIndex(r=>r.id===reqId);
+  if(idx<0)return;
+  const req=requests[idx];
+  requests.splice(idx,1);
+  saveRequests();renderAdmin();
+  toast('❌ Запрос отклонён ('+req.by+' → '+req.target+')');
+};
+
+const renderAdmin=()=>{
+  if(!isStaff())return;
+  loadRequests();
+  updateAdminBadge();
+  renderRequests();
+  const list=$('#adminUsersList');list.innerHTML='';
+  const order={owner:0,admin:1,helper:2,user:3};
+  const names=Object.keys(accounts).sort((a,b)=>{
+    const ra=getRole(a),rb=getRole(b);
+    return ra!==rb?order[ra]-order[rb]:a.localeCompare(b);
+  });
+  let totalCoins=0,totalClicks=0,staffCount=0;
+  names.forEach(n=>{
+    const a=accounts[n];totalCoins+=(a.score||0);totalClicks+=(a.totalClicks||0);
+    if(getRole(n)!=='user')staffCount++;
+  });
+  $('#ovUsers').textContent=names.length;
+  $('#ovCoins').textContent=fmt(totalCoins);
+  $('#ovClicks').textContent=fmt(totalClicks);
+  $('#ovStaff').textContent=staffCount;
+  if(!names.length){list.innerHTML='<div class="admin-empty">Нет пользователей</div>';return}
+  const totalMax=UPGRADES.reduce((s,u)=>s+u.max,0);
+  const meIsOwner=isOwner();
+
+  names.forEach(name=>{
+    const acc=accounts[name];ensureFields(acc);
+    const role=getRole(name);
+    const isMe=name===currentUser;
+    const targetIsOwner=role==='owner';
+    const canBasic=canManage(name)||(isMe&&meIsOwner);
+    const lvls=Object.values(acc.levels).reduce((a,b)=>a+b,0);
+    const roleLabel=role==='owner'?'OWNER':role==='admin'?'ADMIN':role==='helper'?'ПОМОЩНИК':'USER';
+
+    let acts='';
+    if(canBasic){
+      acts+='<button class="admin-btn gold" data-act="maxall">✨ Макс улучш.</button>';
+      acts+='<button class="admin-btn gold" data-act="maxprofile">🎖️ Макс профиль</button>';
+      acts+='<button class="admin-btn purple" data-act="setlevel">📊 Уровень</button>';
+      acts+='<button class="admin-btn" data-act="coins">💰 Монеты</button>';
+      acts+='<button class="admin-btn" data-act="reset">🔄 Сброс</button>';
+
+      if(meIsOwner){
+        acts+='<button class="admin-btn" data-act="pass">🔑 Пароль</button>';
+        if(role==='user')acts+='<button class="admin-btn green" data-act="promote_helper">🤝 +Помощ</button><button class="admin-btn green" data-act="promote_admin">🎖️ +Админ</button>';
+        else if(role==='helper')acts+='<button class="admin-btn green" data-act="promote_admin">🎖️ +Админ</button><button class="admin-btn" data-act="demote">⬇️ −Роль</button>';
+        else if(role==='admin')acts+='<button class="admin-btn" data-act="demote">⬇️ −Роль</button>';
+        acts+='<button class="admin-btn '+(acc.banned?'green':'danger')+'" data-act="ban">'+(acc.banned?'✅ Разбан':'🚫 Бан')+'</button>';
+        acts+='<button class="admin-btn danger" data-act="delete">🗑️ Удалить</button>';
+      }else if(!isMe){
+        if(!targetIsOwner){
+          if(!acc.banned)acts+='<button class="admin-btn blue" data-act="req_ban">📨 Запрос: бан</button>';
+          acts+='<button class="admin-btn blue" data-act="req_delete">📨 Запрос: удалить</button>';
+        }
+        if(isAdmin()&&role==='user'){
+          acts+='<button class="admin-btn green" data-act="promote_helper">🤝 +Помощ</button>';
+        }
+      }
+    }else{
+      acts='<div style="font-size:11px;color:var(--muted);padding:4px">Нет прав</div>';
+    }
+
+    const row=document.createElement('div');
+    row.className='user-card'+(acc.banned?' banned':'')+(isMe?' is-me':'');
+    row.innerHTML='<div class="user-avatar avatar-'+role+'">'+esc(name.slice(0,2).toUpperCase())+'</div><div class="user-details"><div class="user-name">'+esc(name)+' <span class="role-badge role-'+role+'">'+roleLabel+'</span>'+(isMe?' <span style="font-size:10px;color:#ffd700;font-weight:700">(вы)</span>':'')+(acc.banned?' <span style="color:#ff5a5a;font-size:11px">ЗАБАНЕН</span>':'')+'</div><div class="user-stats-row"><span>💰 '+fmt(acc.score)+'</span><span>👆 '+fmt(acc.totalClicks)+'</span><span>📈 '+lvls+'/'+totalMax+'</span><span>⭐ Ур.'+acc.playerLevel+'</span></div></div><div class="user-actions">'+acts+'</div>';
+    row.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>handleAdmin(name,b.dataset.act));
+    list.appendChild(row);
+  });
+};
+
+const handleAdmin=(name,act)=>{
+  if(!isStaff())return toast('Нет доступа');
+  const acc=accounts[name];if(!acc)return;
+  const targetIsOwner=getRole(name)==='owner';
+  const isMe=name===currentUser;
+
+  if(act==='maxall'){
+    if(!canManage(name)&&!isOwner())return toast('Нет прав');
+    if(!confirm('Прокачать все улучшения на макс у "'+name+'"?'))return;
+    maxAllFor(acc);saveAccounts();
+    if(isMe){refreshShop();updateUI()}
+    renderAdmin();toast('✨ Улучшения на макс');
+  }
+  else if(act==='maxprofile'){
+    if(!canManage(name)&&!isOwner())return toast('Нет прав');
+    if(!confirm('Максимальный профиль (уровень 1000 + все улучшения) у "'+name+'"?'))return;
+    maxProfileFor(acc);saveAccounts();
+    if(isMe){refreshShop();updateUI();updateXPBar()}
+    renderAdmin();toast('🎖️ Профиль на макс');
+  }
+  else if(act==='setlevel'){
+    if(!canManage(name)&&!isOwner())return toast('Нет прав');
+    const cur=acc.playerLevel;
+    const v=prompt('Уровень "'+name+'"\nТекущий: '+cur+'\n\nВведите любой уровень (можно 0, можно очень большой):',String(cur));
+    if(v===null)return;
+    const n=parseInt(v,10);
+    if(!isFinite(n))return toast('Не число');
+    if(n<0)return toast('Минимум 0');
+    acc.playerLevel=n;
+    acc.xp=0;
+    saveAccounts();
+    if(isMe){updateUI();updateXPBar()}
+    renderAdmin();toast('📊 Уровень → '+n);
+  }
+  else if(act==='coins'){
+    if(!canManage(name)&&!isOwner())return toast('Нет прав');
+    const v=prompt('Баланс: '+fmt(acc.score)+'\nСколько добавить?','1000000');
+    if(v===null)return;
+    const n=Math.floor(Number(v));if(!isFinite(n))return toast('Не число');
+    acc.score=Math.max(0,(acc.score||0)+n);
+    saveAccounts();if(isMe)updateUI();
+    renderAdmin();toast((n>=0?'+':'')+n+' → '+name);
+  }
+  else if(act==='reset'){
+    if(!canManage(name)&&!isOwner())return toast('Нет прав');
+    if(!confirm('Сбросить "'+name+'"?'))return;
+    const pass=acc.pass,role=acc.role,md=acc.musicData,mn=acc.musicName,gm=acc.glassMode;
+    Object.assign(acc,ensureFields(createAccount(pass,role)));
+    acc.musicData=md;acc.musicName=mn;acc.glassMode=gm;
+    saveAccounts();
+    if(isMe){applyStateTheme();applyGlass();syncPickers();refreshShop();updateUI();updateXPBar()}
+    renderAdmin();toast('Прогресс сброшен');
+  }
+  else if(act==='ban'){
+    if(!isOwner())return toast('Только владелец');
+    if(acc.banned){
+      acc.banned=false;
+      acc.bannedUntil=0;
+      acc.violations=[];
+      const devId = getDeviceId();
+      if (bannedDevices[devId] && bannedDevices[devId].byUser === name) {
+        delete bannedDevices[devId];
+      }
+      saveAccounts();renderAdmin();
+      toast('✅ Разбанен: '+name);
+    }else{
+      let warn='Забанить "'+name+'" навсегда?';
+      if(isMe&&targetIsOwner)warn='⚠️ Вы собираетесь ЗАБАНИТЬ СЕБЯ (владельца)!\n\nВы сможете войти, но лучше сразу разбаниться.\n\nПродолжить?';
+      else if(targetIsOwner)warn='⚠️ Забанить ВЛАДЕЛЬЦА? Он не сможет нормально пользоваться.';
+      if(!confirm(warn))return;
+      acc.banned=true;
+      acc.bannedUntil=0;
+      saveAccounts();renderAdmin();
+      toast('🚫 Забанен: '+name);
+      if(isMe&&targetIsOwner){
+        toast('⚠️ Вы себя забанили. Используйте "✅ Разбан" выше');
+      }
+    }
+  }
+  else if(act==='delete'){
+    if(!isOwner())return toast('Только владелец');
+    if(isMe&&targetIsOwner){
+      if(!confirm('⚠️ ВНИМАНИЕ! Вы удаляете СВОЙ аккаунт владельца.\n\nЧтобы восстановиться, откройте сайт с параметром ?owner и создайте нового владельца.\n\nПродолжить?'))return;
+      if(!confirm('Точно удалить себя? Второе подтверждение.'))return;
+      delete accounts[name];
+      saveAccounts();
+      localStorage.removeItem(KEY_CUR);
+      toast('🗑️ Аккаунт удалён, перезагрузка...');
+      setTimeout(()=>location.reload(),1200);
+      return;
+    }
+    if(targetIsOwner){
+      if(!confirm('⚠️ Удалить ВЛАДЕЛЬЦА? Восстановить можно через ?owner.'))return;
+    }else{
+      if(!confirm('Удалить "'+name+'" навсегда?'))return;
+    }
+    delete accounts[name];saveAccounts();renderAdmin();
+    toast('🗑️ Удалён: '+name);
+    if(isMe){logout();return}
+  }
+  else if(act==='req_ban'){
+    if(isOwner())return toast('Вы владелец — используйте прямой бан');
+    if(targetIsOwner)return toast('Нельзя трогать владельца');
+    if(!canManage(name))return toast('Нет прав');
+    if(createRequest('ban',name))toast('📨 Запрос на бан отправлен владельцу');
+  }
+  else if(act==='req_delete'){
+    if(isOwner())return toast('Вы владелец — используйте прямое удаление');
+    if(targetIsOwner)return toast('Нельзя трогать владельца');
+    if(!canManage(name))return toast('Нет прав');
+    if(createRequest('delete',name))toast('📨 Запрос на удаление отправлен владельцу');
+  }
+  else if(act==='pass'){
+    if(!isOwner())return toast('Только владелец');
+    const np=prompt('Новый пароль для "'+name+'":');
+    if(np===null)return;if(np.length<4)return toast('Минимум 4');
+    acc.pass=hash(np);saveAccounts();renderAdmin();toast('🔑 Пароль изменён');
+  }
+  else if(act==='promote_admin'){
+    if(!isOwner())return toast('Только владелец');
+    if(targetIsOwner)return toast('Владелец уже владелец');
+    if(!confirm('Сделать "'+name+'" админом?'))return;
+    acc.role='admin';saveAccounts();renderAdmin();toast('🎖️ Админ');
+  }
+  else if(act==='promote_helper'){
+    if(!isAdmin())return toast('Только админ+');
+    if(targetIsOwner)return toast('Нельзя менять роль владельца');
+    if(!confirm('Сделать "'+name+'" помощником?'))return;
+    acc.role='helper';saveAccounts();renderAdmin();toast('🤝 Помощник');
+  }
+  else if(act==='demote'){
+    if(!isOwner())return toast('Только владелец');
+    if(targetIsOwner)return toast('Нельзя менять роль владельца');
+    if(!confirm('Снять роль с "'+name+'"?'))return;
+    acc.role='user';saveAccounts();renderAdmin();toast('Роль снята');
+  }
+};
+
+let toastTimer;
+const toast=msg=>{
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+};
+
+document.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>{
+  authMode=b.dataset.mode;
+  document.querySelectorAll('.auth-tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  $('#authPassword2').style.display=authMode==='register'?'block':'none';
+  $('#authSubmit').textContent=authMode==='register'?'Создать аккаунт':'Войти';
+  $('#authMsg').textContent='';
+});
+$('#authForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=$('#authUsername').value.trim(),p=$('#authPassword').value,p2=$('#authPassword2').value;
+  const r=authMode==='register'?register(u,p,p2):login(u,p);
+  if(!r.ok)$('#authMsg').textContent=r.msg;
+});
+$('#ownerForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const u=$('#ownerUsername').value.trim();
+  const p=$('#ownerPassword').value;
+  const p2=$('#ownerPassword2').value;
+  const r=createOwner(u,p,p2);
+  if(!r.ok)$('#ownerMsg').textContent=r.msg;
+});
+$('#ownerBackBtn').onclick=()=>hideOwnerSetup();
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const tab=$('#tab-'+b.dataset.tab);if(tab)tab.classList.add('active');
+  if(b.dataset.tab==='admin')renderAdmin();
+});
+$('#logoutBtn').onclick=()=>{if(confirm('Выйти?'))logout()};
+$('#glassToggle').onchange=e=>{
+  state.glassMode=e.target.checked;applyGlass();save();
+  toast(state.glassMode?'🥃 Жидкое стекло включено':'Стекло выключено');
+};
+$('#accentPicker').oninput=e=>{state.customAccent=e.target.value;applyStateTheme();save()};
+$('#bgPicker').oninput=e=>{state.customBg=e.target.value;applyStateTheme();save()};
+$('#resetColors').onclick=()=>{state.customAccent='';state.customBg='';applyStateTheme();syncPickers();save()};
+$('#musicFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    state.musicData=r.result;state.musicName=f.name;
+    player.src=state.musicData;player.volume=state.volume;
+    $('#musicName').textContent=f.name;
+    player.play().catch(()=>{});setPlayIcon();saveAccounts();
+  };
+  r.readAsDataURL(f);
+};
+playPauseBtn.onclick=()=>{
+  if(!player.src)return toast('Сначала загрузи трек 🎵');
+  if(player.paused)player.play().catch(()=>{});else player.pause();
+  setPlayIcon();
+};
+player.onplay=setPlayIcon;player.onpause=setPlayIcon;
+$('#volume').oninput=e=>{state.volume=parseFloat(e.target.value);player.volume=state.volume;save()};
+$('#changePassBtn').onclick=()=>{
+  const np=prompt('Новый пароль (мин 4):');
+  if(np===null)return;if(np.length<4)return toast('Слишком короткий');
+  state.pass=hash(np);save();toast('Пароль изменён');
+};
+$('#resetProgress').onclick=()=>{
+  if(!confirm('Сбросить прогресс?'))return;
+  const pass=state.pass,role=state.role,md=state.musicData,mn=state.musicName,gm=state.glassMode;
+  Object.assign(state,ensureFields(createAccount(pass,role)));
+  state.musicData=md;state.musicName=mn;state.glassMode=gm;
+  applyStateTheme();applyGlass();syncPickers();refreshShop();updateUI();updateXPBar();save();
+  toast('Прогресс сброшен');
+};
+$('#adminMaxAll').onclick=()=>{
+  if(!isStaff())return;
+  if(!confirm('Прокачать всё на макс у всех?'))return;
+  let c=0;Object.keys(accounts).forEach(n=>{
+    if(isOwner()){maxAllFor(accounts[n]);c++}
+    else if(canManage(n)){maxAllFor(accounts[n]);c++}
+  });
+  saveAccounts();refreshShop();updateUI();renderAdmin();toast('✨ Прокачано у '+c);
+};
+$('#adminGiveAll').onclick=()=>{
+  if(!isStaff())return;
+  const v=prompt('Сколько монет каждому?','1000000');
+  if(v===null)return;
+  const n=Math.floor(Number(v));if(!isFinite(n))return toast('Не число');
+  let c=0;Object.keys(accounts).forEach(k=>{
+    if(!canManage(k)&&!isOwner())return;
+    accounts[k].score=Math.max(0,(accounts[k].score||0)+n);c++;
+  });
+  saveAccounts();updateUI();renderAdmin();toast('Выдано '+n+' ('+c+')');
+};
+$('#adminResetAll').onclick=()=>{
+  if(!isStaff())return;
+  if(!confirm('Сбросить всех?'))return;
+  Object.keys(accounts).forEach(n=>{
+    if(!canManage(n)&&!isOwner())return;
+    const acc=accounts[n];
+    const pass=acc.pass,role=acc.role,md=acc.musicData,mn=acc.musicName,gm=acc.glassMode;
+    Object.assign(acc,ensureFields(createAccount(pass,role)));
+    acc.musicData=md;acc.musicName=mn;acc.glassMode=gm;
+  });
+  saveAccounts();applyStateTheme();applyGlass();syncPickers();refreshShop();updateUI();updateXPBar();renderAdmin();
+  toast('Все сброшены');
+};
+$('#adminDeleteAll').onclick=()=>{
+  if(!isOwner())return toast('Только владелец');
+  if(!confirm('Удалить всех обычных?'))return;
+  let c=0;Object.keys(accounts).forEach(n=>{if(getRole(n)!=='user')return;delete accounts[n];c++});
+  saveAccounts();renderAdmin();toast('Удалено '+c);
+};
+$('#adminExport').onclick=()=>{
+  if(!isOwner())return;
+  const blob=new Blob([JSON.stringify(accounts,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='clicker-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();URL.revokeObjectURL(url);toast('📤 Экспортировано');
+};
+$('#adminImport').onclick=()=>{
+  if(!isOwner())return;
+  const input=document.createElement('input');
+  input.type='file';input.accept='application/json';
+  input.onchange=()=>{
+    const f=input.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const d=JSON.parse(r.result);
+        if(typeof d!=='object'||!d)throw 0;
+        if(!confirm('Заменить все данные?'))return;
+        accounts=d;Object.keys(accounts).forEach(n=>ensureFields(accounts[n]));
+        saveAccounts();renderAdmin();toast('📥 Импортировано');
+      }catch(e){toast('Неверный файл')}
+    };
+    r.readAsText(f);
+  };
+  input.click();
+};
+$('#adminFactoryReset').onclick=()=>{
+  if(!isOwner())return;
+  if(!confirm('Полный сброс всех данных?'))return;
+  if(!confirm('Точно? Второе подтверждение.'))return;
+  localStorage.removeItem(KEY_ACC);localStorage.removeItem(KEY_CUR);localStorage.removeItem(KEY_REQ);localStorage.removeItem('clickerBannedDevices');
+  location.reload();
+};
+
+/* ===== ИНИЦИАЛИЗАЦИЯ ===== */
+loadAccounts();
+loadRequests();
+
+const urlParams = new URLSearchParams(location.search);
+const wantsOwnerSetup = urlParams.has('owner');
+
+if (wantsOwnerSetup) {
+  if (!hasOwner()) {
+    showOwnerSetup();
+  } else {
+    // Владелец уже есть — показываем форму входа с сообщением
+    showAuth();
+    setTimeout(()=>{
+      $('#authMsg').textContent='Владелец уже создан. Войдите или зарегистрируйтесь.';
+    }, 100);
+  }
+} else {
+  // Обычный заход: всегда форма входа/регистрации
+  const saved=localStorage.getItem(KEY_CUR);
+  if(saved && accounts[saved]){
+    const acc = ensureFields(accounts[saved]);
+    const bUntil = acc.bannedUntil || 0;
+    if (bUntil > Date.now() && getRole(saved) !== 'owner') {
+      showAuth();
+      setTimeout(()=>toast('Вы забанены до ' + new Date(bUntil).toLocaleString('ru-RU')), 500);
+    } else {
+      if (bUntil > 0 && bUntil <= Date.now()) {
+        acc.banned = false;
+        acc.bannedUntil = 0;
+        saveAccounts();
+      }
+      if (acc.banned && getRole(saved) !== 'owner') {
+        showAuth();
+      } else {
+        currentUser = saved;
+        state = acc;
+        startApp();
+      }
+    }
+  } else {
+    showAuth();
+  }
+}
+
+requestAnimationFrame(loop);
+setInterval(()=>{if(state)saveAccounts()},5000);
+setInterval(()=>{loadRequests();updateAdminBadge();if(isOwner()&&$('#tab-admin').classList.contains('active'))renderRequests()},3000);
+window.addEventListener('beforeunload',()=>{if(state)saveAccounts()});
+})();
+</script>
+</body>
+</html>
